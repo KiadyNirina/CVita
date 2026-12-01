@@ -55,6 +55,8 @@ export const addWorkExperience = () => {
                     id: Date.now(),
                     jobTitle: '',
                     employer: '',
+                    location: '',
+                    contractType: '',
                     startDate: '',
                     endDate: '',
                     description: '',
