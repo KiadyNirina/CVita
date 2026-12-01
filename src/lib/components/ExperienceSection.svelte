@@ -81,6 +81,20 @@
         dragItemId = null;
         dragOverItemId = null;
     }
+
+    // Options de type de contrat
+    const contractTypes = [
+        { value: '', label: '— Sélectionner —' },
+        { value: 'cdi', label: 'CDI' },
+        { value: 'cdd', label: 'CDD' },
+        { value: 'stage', label: 'Stage' },
+        { value: 'alternance', label: 'Alternance' },
+        { value: 'freelance', label: 'Freelance' },
+        { value: 'interim', label: 'Intérim' },
+        { value: 'vie', label: 'VIE / VIA' },
+        { value: 'benevolat', label: 'Bénévolat' },
+        { value: 'autre', label: 'Autre' }
+    ];
 </script>
 
 <div class="bg-white rounded-2xl border-2 border-neutral-200 p-4 sm:p-6 shadow-sm">
@@ -182,6 +196,40 @@
                                 placeholder="Ex: Nom de l'entreprise"
                                 class="w-full rounded-xl border-2 border-neutral-300 bg-white px-3 py-2 sm:px-3.5 sm:py-2 text-sm font-semibold text-neutral-900 placeholder-neutral-400 focus:border-black focus:outline-none transition-all"
                             />
+                        </div>
+                    </div>
+
+                    <!-- Row 1bis: Lieu & Contrat -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-neutral-900 uppercase tracking-wider mb-1.5">
+                                Lieu
+                            </label>
+                            <div class="relative">
+                                <Icon icon="mdi:map-marker-outline" class="w-4 h-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                                <input
+                                    type="text"
+                                    value={exp.location || ''}
+                                    on:input={(e) => updateExperience(exp.id, 'location', e.target.value)}
+                                    placeholder="Ex: Paris, France"
+                                    class="w-full rounded-xl border-2 border-neutral-300 bg-white pl-9 pr-3 py-2 sm:py-2 text-sm font-semibold text-neutral-900 placeholder-neutral-400 focus:border-black focus:outline-none transition-all"
+                                />
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-neutral-900 uppercase tracking-wider mb-1.5">
+                                Type de contrat
+                            </label>
+                            <select
+                                value={exp.contractType || ''}
+                                on:change={(e) => updateExperience(exp.id, 'contractType', e.target.value)}
+                                class="w-full rounded-xl border-2 border-neutral-300 bg-white px-3 py-2 sm:px-3.5 sm:py-2 text-sm font-semibold text-neutral-900 focus:border-black focus:outline-none transition-all cursor-pointer"
+                            >
+                                {#each contractTypes as ct}
+                                    <option value={ct.value}>{ct.label}</option>
+                                {/each}
+                            </select>
                         </div>
                     </div>
 
