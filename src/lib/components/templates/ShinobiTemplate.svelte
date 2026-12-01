@@ -13,6 +13,19 @@
         native: 'NATIF'
     };
 
+    // Libellés des types de contrat
+    const contractLabels = {
+        cdi: 'CDI',
+        cdd: 'CDD',
+        stage: 'STAGE',
+        alternance: 'ALTER',
+        freelance: 'FREE',
+        interim: 'INTERIM',
+        vie: 'VIE',
+        benevolat: 'BENEV',
+        autre: 'AUTRE'
+    };
+
     const socialIconMap = {
         facebook: 'mdi:facebook',
         twitter: 'mdi:twitter',
@@ -36,6 +49,12 @@
             socialIconMap[label.toLowerCase().trim()] ||
             'mdi:link-variant'
         );
+    }
+
+    // Fonction utilitaire pour le libellé du contrat
+    function getContractLabel(value) {
+        if (!value) return '';
+        return contractLabels[value] || value.toUpperCase();
     }
 
     function getSkillWidth(level) {
@@ -385,6 +404,38 @@
                                             : formatDate(exp.endDate)}
                                     </span>
                                 </div>
+
+                                <!-- Lieu & Type de contrat -->
+
+                                {#if exp.location || exp.contractType}
+                                    <div
+                                        class="mt-2 flex flex-wrap items-center gap-1.5"
+                                    >
+                                        {#if exp.location}
+                                            <span
+                                                class="inline-flex items-center gap-1 border-2 border-[#171717] bg-[#f7f1df] px-1.5 py-0.5 text-[6px] font-black uppercase"
+                                            >
+                                                <Icon
+                                                    icon="mdi:map-marker"
+                                                    class="h-2.5 w-2.5"
+                                                />
+                                                {exp.location}
+                                            </span>
+                                        {/if}
+
+                                        {#if exp.contractType}
+                                            <span
+                                                class="inline-flex items-center gap-1 border-2 border-[#171717] bg-[#f28c28] px-1.5 py-0.5 text-[6px] font-black uppercase"
+                                            >
+                                                <Icon
+                                                    icon="mdi:file-document"
+                                                    class="h-2.5 w-2.5"
+                                                />
+                                                {getContractLabel(exp.contractType)}
+                                            </span>
+                                        {/if}
+                                    </div>
+                                {/if}
 
                                 {#if calculateDuration(
                                     exp.startDate,
