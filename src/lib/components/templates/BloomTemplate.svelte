@@ -13,6 +13,19 @@
         native: 'Langue maternelle'
     };
 
+    // Libellés des types de contrat
+    const contractLabels = {
+        cdi: 'CDI',
+        cdd: 'CDD',
+        stage: 'Stage',
+        alternance: 'Alternance',
+        freelance: 'Freelance',
+        interim: 'Intérim',
+        vie: 'VIE / VIA',
+        benevolat: 'Bénévolat',
+        autre: 'Autre'
+    };
+
     const socialIconMap = {
         facebook: 'mdi:facebook',
         twitter: 'mdi:twitter',
@@ -37,6 +50,12 @@
         const key = label.toLowerCase().trim();
 
         return socialIconMap[key] || 'mdi:link-variant';
+    }
+
+    // Fonction utilitaire pour le libellé du contrat
+    function getContractLabel(value) {
+        if (!value) return '';
+        return contractLabels[value] || value;
     }
 </script>
 
@@ -284,6 +303,34 @@
                                 {/if}
                             </div>
                         </div>
+
+                        <!-- Lieu & Type de contrat -->
+
+                        {#if exp.location || exp.contractType}
+                            <div
+                                class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] font-medium text-[#9a818b]"
+                            >
+                                {#if exp.location}
+                                    <span class="flex items-center gap-1">
+                                        <Icon
+                                            icon="mdi:map-marker-outline"
+                                            class="h-3 w-3 text-[#b98b9b]"
+                                        />
+                                        {exp.location}
+                                    </span>
+                                {/if}
+
+                                {#if exp.contractType}
+                                    <span class="flex items-center gap-1">
+                                        <Icon
+                                            icon="mdi:file-document-outline"
+                                            class="h-3 w-3 text-[#b98b9b]"
+                                        />
+                                        {getContractLabel(exp.contractType)}
+                                    </span>
+                                {/if}
+                            </div>
+                        {/if}
 
                         {#if exp.description}
                             <p
