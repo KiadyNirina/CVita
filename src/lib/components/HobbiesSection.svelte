@@ -1,10 +1,11 @@
 <script>
+    import { onMount } from 'svelte';
     import { cvStore } from '$lib/stores/cvStore';
     import Icon from '@iconify/svelte';
 
-    let hobbies = $cvStore.hobbies || [];
     let newHobby = '';
     let isExpanded = true;
+    let isRestored = false;
 
     // Suggestions de loisirs avec icônes associées
     const suggestions = [
@@ -30,52 +31,89 @@
         { name: 'Jardinage', icon: 'mdi:leaf' }
     ];
 
+    // 🔄 RESTAURATION depuis localStorage au montage
+    onMount(() => {
+        const saved = localStorage.getItem('cvHobbies');
+        if (saved) {
+            try {
+                const parsed = JSON.parse(saved);
+                if (Array.isArray(parsed)) {
+                    const validHobbies = parsed.filter(
+                        h => h && typeof h === 'object' && h.id && h.name
+                    );
+                    if (validHobbies.length > 0) {
+                        cvStore.update(cv => ({ ...cv, hobbies: validHobbies }));
+                    }
+                }
+            } catch (e) {
+                console.error('Erreur lors de la restauration des loisirs :', e);
+            }
+        }
+        isRestored = true;
+    });
+
+    // 💾 SAUVEGARDE réactive à chaque modification
+    $: if (isRestored && $cvStore.hobbies) {
+        localStorage.setItem('cvHobbies', JSON.stringify($cvStore.hobbies));
+    }
+
     // Vérifie si un loisir est déjà ajouté (insensible à la casse)
     function isAlreadyAdded(name) {
-        return hobbies.some(h => h.name.toLowerCase() === name.toLowerCase());
+        return $cvStore.hobbies.some(
+            h => h.name.toLowerCase() === name.toLowerCase()
+        );
     }
 
     // Ajoute une suggestion
     function addSuggestion(suggestion) {
         if (isAlreadyAdded(suggestion.name)) return;
-        
-        const hobby = {
-            id: Date.now() + Math.random(),
-            name: suggestion.name,
-            icon: suggestion.icon
-        };
-        
-        hobbies = [...hobbies, hobby];
-        cvStore.update(cv => ({ ...cv, hobbies }));
+
+        cvStore.update(cv => ({
+            ...cv,
+            hobbies: [
+                ...cv.hobbies,
+                {
+                    id: Date.now() + Math.random(),
+                    name: suggestion.name,
+                    icon: suggestion.icon
+                }
+            ]
+        }));
     }
 
-    // Ajoute un loisir personnalisé (sans icône)
+    // Ajoute un loisir personnalisé
     function addCustomHobby() {
-        if (newHobby.trim() === '') return;
-        if (isAlreadyAdded(newHobby.trim())) {
+        const trimmed = newHobby.trim();
+        if (!trimmed) return;
+        if (isAlreadyAdded(trimmed)) {
             newHobby = '';
             return;
         }
-        
+
         // Vérifie si le loisir correspond à une suggestion existante
         const matchingSuggestion = suggestions.find(
-            s => s.name.toLowerCase() === newHobby.trim().toLowerCase()
+            s => s.name.toLowerCase() === trimmed.toLowerCase()
         );
 
-        const hobby = {
-            id: Date.now() + Math.random(),
-            name: newHobby.trim(),
-            icon: matchingSuggestion ? matchingSuggestion.icon : null // pas d'icône si personnalisé
-        };
-        
-        hobbies = [...hobbies, hobby];
-        cvStore.update(cv => ({ ...cv, hobbies }));
+        cvStore.update(cv => ({
+            ...cv,
+            hobbies: [
+                ...cv.hobbies,
+                {
+                    id: Date.now() + Math.random(),
+                    name: trimmed,
+                    icon: matchingSuggestion ? matchingSuggestion.icon : null
+                }
+            ]
+        }));
         newHobby = '';
     }
 
     function removeHobby(id) {
-        hobbies = hobbies.filter(h => h.id !== id);
-        cvStore.update(cv => ({ ...cv, hobbies }));
+        cvStore.update(cv => ({
+            ...cv,
+            hobbies: cv.hobbies.filter(h => h.id !== id)
+        }));
     }
 
     function handleKeydown(event) {
@@ -100,13 +138,13 @@
             <div class="text-left">
                 <h2 class="text-sm font-black text-black uppercase tracking-wider">Loisirs & Centres d'intérêt</h2>
                 <p class="text-[10px] font-semibold text-neutral-500 uppercase tracking-wider">
-                    {hobbies.length} loisir{hobbies.length > 1 ? 's' : ''} ajouté{hobbies.length > 1 ? 's' : ''}
+                    {$cvStore.hobbies.length} loisir{$cvStore.hobbies.length > 1 ? 's' : ''} ajouté{$cvStore.hobbies.length > 1 ? 's' : ''}
                 </p>
             </div>
         </div>
-        <Icon 
-            icon="mdi:chevron-down" 
-            class={`w-5 h-5 text-neutral-500 transition-transform duration-300 ${isExpanded ? 'rotate-180' : ''}`} 
+        <Icon
+            icon="mdi:chevron-down"
+            class={`w-5 h-5 text-neutral-500 transition-transform duration-300 ${isExpanded ? 'rotate-180' : ''}`}
         />
     </button>
 
@@ -114,9 +152,9 @@
     {#if isExpanded}
         <div class="p-5 pt-0 border-t-2 border-neutral-100">
             <!-- Liste des loisirs ajoutés -->
-            {#if hobbies.length > 0}
+            {#if $cvStore.hobbies.length > 0}
                 <div class="flex flex-wrap gap-2 mt-4 mb-4">
-                    {#each hobbies as hobby (hobby.id)}
+                    {#each $cvStore.hobbies as hobby (hobby.id)}
                         <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-purple-50 border-2 border-purple-100 text-xs font-bold text-neutral-800">
                             {#if hobby.icon}
                                 <Icon icon={hobby.icon} class="w-4 h-4 text-purple-600" />
@@ -162,9 +200,9 @@
                                     : 'bg-white text-neutral-700 border-2 border-neutral-200 hover:bg-purple-50 hover:border-purple-300 hover:text-purple-700'
                             }`}
                         >
-                            <Icon 
-                                icon={added ? 'mdi:check' : suggestion.icon} 
-                                class={`w-3.5 h-3.5 ${added ? 'text-emerald-500' : 'text-purple-600'}`} 
+                            <Icon
+                                icon={added ? 'mdi:check' : suggestion.icon}
+                                class={`w-3.5 h-3.5 ${added ? 'text-emerald-500' : 'text-purple-600'}`}
                             />
                             {suggestion.name}
                         </button>
